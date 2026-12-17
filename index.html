@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#101114" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="SubTrack" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <title>SubTrack — YouTube Tracker</title>
+  <style>
+    :root{color-scheme:dark;--bg:#101114;--panel:#191b20;--panel2:#20232a;--line:#2c3039;--muted:#9298a5;--text:#f4f5f7;--green:#39d98a;--red:#ff626d;--yellow:#f4cf58;--blue:#8da8ff}
+    *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--text);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 16px calc(28px + env(safe-area-inset-bottom));}
+    .app{max-width:620px;margin:0 auto}.top{display:flex;align-items:center;justify-content:space-between;padding:18px 2px 24px}.brand{font-size:19px;font-weight:850;letter-spacing:-.7px}.brand span{color:var(--yellow)}
+    .status{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:7px}.dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 10px #39d98a66}
+    h1{font-size:30px;letter-spacing:-1.1px;margin:4px 0 5px}.sub{color:var(--muted);font-size:13px;margin-bottom:20px}
+    .toolbar{display:flex;gap:9px;margin:0 0 14px}.btn{border:0;border-radius:13px;background:var(--yellow);color:#171717;font-weight:800;padding:13px 15px;font-size:14px;cursor:pointer}.btn.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}.btn:disabled{opacity:.5}
+    .summary{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}.stat{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px}.stat small{color:var(--muted);display:block;font-size:11px;margin-bottom:7px}.stat strong{font-size:21px;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+    .listhead{display:flex;justify-content:space-between;align-items:center;margin:20px 2px 10px}.listhead strong{font-size:14px}.listhead span{font-size:11px;color:var(--muted)}
+    #channels{display:flex;flex-direction:column;gap:9px}.channel{display:grid;grid-template-columns:34px 42px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px;min-width:0}.rank{color:var(--muted);font-size:12px;font-weight:750;text-align:center}.avatar{width:42px;height:42px;border-radius:50%;object-fit:cover;background:var(--panel2)}.name{font-weight:750;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.handle{font-size:11px;color:var(--muted);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.numbers{text-align:right;min-width:88px}.count{font-size:15px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}.change{font-size:11px;font-weight:750;margin-top:5px;white-space:nowrap}.positive{color:var(--green)}.negative{color:var(--red)}.neutral{color:var(--muted)}
+    .empty{border:1px dashed #3a3e48;border-radius:17px;padding:30px 18px;text-align:center;color:var(--muted);line-height:1.55}.empty b{display:block;color:var(--text);font-size:15px;margin-bottom:6px}
+    .foot{font-size:11px;color:var(--muted);line-height:1.5;margin:18px 3px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:15px;margin-top:14px}.panel h2{font-size:15px;margin:0 0 12px}.field{width:100%;background:#101216;border:1px solid var(--line);border-radius:12px;color:var(--text);padding:13px;font-size:14px;outline:none}.field:focus{border-color:var(--yellow)}.fieldlabel{font-size:11px;color:var(--muted);display:block;margin:10px 0 7px}.row{display:flex;gap:8px}.row>*{min-width:0}.row input{flex:1}.hint{font-size:11px;color:var(--muted);line-height:1.5;margin:9px 1px 0}.message{font-size:12px;margin-top:9px;min-height:16px;color:var(--yellow)}.actions{display:flex;gap:6px;align-items:center}.iconbtn{background:var(--panel2);border:1px solid var(--line);color:var(--muted);border-radius:9px;padding:7px 8px;font-size:12px;cursor:pointer}.hidden{display:none!important}.last{font-size:10px;color:var(--muted);margin-top:14px;text-align:center}.settings-toggle{color:var(--muted);font-size:12px;background:none;border:0;padding:8px 0;cursor:pointer}
+    @media(max-width:390px){.channel{grid-template-columns:22px 38px minmax(0,1fr) auto;gap:8px;padding:10px}.avatar{width:38px;height:38px}.count{font-size:13px}.numbers{min-width:78px}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <header class="top"><div class="brand">SUB<span>TRACK</span></div><div class="status"><i class="dot"></i><span id="statusText">Готов к работе</span></div></header>
+  <h1>Мои каналы</h1><div class="sub">Рейтинг YouTube-каналов по количеству подписчиков</div>
+  <div class="toolbar"><button class="btn" id="showAdd">＋ Добавить канал</button><button class="btn secondary" id="refreshBtn">↻ Обновить</button></div>
+  <section class="summary"><div class="stat"><small>Каналов отслеживается</small><strong id="totalChannels">0</strong></div><div class="stat"><small>Последнее обновление</small><strong id="lastUpdate" style="font-size:15px">—</strong></div></section>
+  <div class="listhead"><strong>Рейтинг</strong><span>По убыванию подписчиков ↓</span></div>
+  <main id="channels"><div class="empty"><b>Пока нет каналов</b>Добавь первую ссылку на YouTube-канал, чтобы начать отслеживание.</div></main>
+  <div class="last" id="dataNote">Изменение считается с предыдущего сохранённого замера.</div>
+  <section class="panel hidden" id="addPanel">
+    <h2>Добавить YouTube-канал</h2>
+    <label class="fieldlabel" for="channelUrl">Ссылка на канал или @username</label>
+    <div class="row"><input class="field" id="channelUrl" placeholder="https://youtube.com/@channel" autocomplete="off"><button class="btn" id="addBtn">Добавить</button></div>
+    <div class="message" id="addMessage"></div>
+    <p class="hint">Поддерживаются ссылки вида youtube.com/@имя, youtube.com/channel/ID и youtube.com/user/имя. Каналы с выключенным отображением подписчиков добавить можно, но их число будет недоступно.</p>
+  </section>
+  <button class="settings-toggle" id="settingsToggle">⚙ Настройки API</button>
+  <section class="panel hidden" id="settingsPanel">
+    <h2>YouTube Data API</h2>
+    <label class="fieldlabel" for="apiKey">API-ключ Google</label><input class="field" id="apiKey" type="password" placeholder="Вставь API key">
+    <div class="row" style="margin-top:10px"><button class="btn" id="saveKey">Сохранить ключ</button><button class="btn secondary" id="clearKey">Удалить</button></div>
+    <p class="hint">Ключ хранится только в локальном хранилище этого браузера. Для безопасности ограничь его в Google Cloud Console: YouTube Data API v3 и HTTP referrer своего сайта. Не публикуй этот ключ.</p>
+  </section>
+  <p class="foot">Данные берутся из официального YouTube Data API. YouTube округляет публичные показатели подписчиков, поэтому изменения могут отображаться не сразу и не по одному подписчику. Автообновление — раз в 5 минут, также обновление происходит при открытии приложения.</p>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const STORE='subtrack_channels_v1', KEY='subtrack_api_key_v1', LAST='subtrack_last_update_v1';
+let channels=loadChannels(), busy=false;
+function loadChannels(){try{return JSON.parse(localStorage.getItem(STORE)||'[]')}catch{return []}}
+function save(){localStorage.setItem(STORE,JSON.stringify(channels));render()}
+function fmt(n){return Number(n).toLocaleString('ru-RU')}
+function compactDate(t){if(!t)return '—';return new Date(t).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(){
+  $('totalChannels').textContent=channels.length;$('lastUpdate').textContent=compactDate(Number(localStorage.getItem(LAST)));
+  const root=$('channels');
+  if(!channels.length){root.innerHTML='<div class="empty"><b>Пока нет каналов</b>Добавь первую ссылку на YouTube-канал, чтобы начать отслеживание.</div>';return}
+  const sorted=[...channels].sort((a,b)=>(b.count??-1)-(a.count??-1));
+  root.innerHTML=sorted.map((c,i)=>{let d=c.delta??0, cls=d>0?'positive':d<0?'negative':'neutral', label=c.count==null?'Нет данных':(d>0?'↑ +'+fmt(d):d<0?'↓ −'+fmt(Math.abs(d)):'— 0');
+    return `<article class="channel"><div class="rank">${i+1}</div><img class="avatar" src="${esc(c.avatar||'')}" onerror="this.style.visibility='hidden'" alt=""><div style="min-width:0"><div class="name">${esc(c.title)}</div><div class="handle">${esc(c.handle||c.id)}</div></div><div class="numbers"><div class="count">${c.count==null?'—':fmt(c.count)}</div><div class="change ${cls}">${label}</div><div class="actions" style="justify-content:flex-end;margin-top:7px"><button class="iconbtn" data-remove="${esc(c.id)}">Удалить</button></div></div></article>`
+  }).join('');
+  root.querySelectorAll('[data-remove]').forEach(b=>b.addEventListener('click',()=>{channels=channels.filter(c=>c.id!==b.dataset.remove);save()}));
+}
+function parseInput(raw){let s=raw.trim();if(!s)return null;try{if(!/^https?:\/\//i.test(s)&&s.includes('youtube.com'))s='https://'+s;const u=new URL(s);if(!/(^|\.)youtube\.com$/i.test(u.hostname)&&u.hostname!=='youtu.be')return null;let p=u.pathname.split('/').filter(Boolean);if(p[0]?.startsWith('@'))return {type:'handle',value:p[0].slice(1)};if(p[0]==='channel'&&p[1])return {type:'id',value:p[1]};if(p[0]==='user'&&p[1])return {type:'username',value:p[1]};return null}catch{return null}}
+async function api(url){const key=localStorage.getItem(KEY);if(!key)throw new Error('Сначала добавь API-ключ в настройках.');const sep=url.includes('?')?'&':'?';const r=await fetch(url+sep+'key='+encodeURIComponent(key));const j=await r.json();if(!r.ok)throw new Error(j.error?.message||'Ошибка YouTube API');return j}
+async function resolveChannel(parsed){let param=parsed.type==='handle'?'forHandle':parsed.type==='username'?'forUsername':'id';// channels.list requires exactly one filter parameter.
+  const value=parsed.type==='handle'?'@'+parsed.value:parsed.value;
+  let j=await api('https://www.googleapis.com/youtube/v3/channels?part=snippet,statistics&'+param+'='+encodeURIComponent(value));
+  if(!j.items?.length)throw new Error('Канал не найден. Проверь ссылку.');return normalize(j.items[0]);}
+function normalize(x){return {id:x.id,title:x.snippet?.title||'Без названия',avatar:x.snippet?.thumbnails?.default?.url||'',count:x.statistics?.hiddenSubscriberCount?null:Number(x.statistics?.subscriberCount??0),hidden:!!x.statistics?.hiddenSubscriberCount,handle:x.snippet?.customUrl||''}}
+async function addChannel(){if(busy)return;let parsed=parseInput($('channelUrl').value);if(!parsed){$('addMessage').textContent='Не удалось распознать ссылку. Используй ссылку на канал или @username.';return}busy=true;$('addBtn').disabled=true;$('addMessage').textContent='Ищем канал…';try{let c=await resolveChannel(parsed);if(channels.some(x=>x.id===c.id))throw new Error('Этот канал уже добавлен.');c.delta=0;c.previousCount=c.count;c.updatedAt=Date.now();channels.push(c);save();$('channelUrl').value='';$('addMessage').textContent='Канал добавлен.';setTimeout(()=>$('addPanel').classList.add('hidden'),700)}catch(e){$('addMessage').textContent=e.message}finally{busy=false;$('addBtn').disabled=false}}
+async function refresh(){if(busy||!channels.length)return;const key=localStorage.getItem(KEY);if(!key){$('statusText').textContent='Нужен API-ключ';return}busy=true;$('refreshBtn').disabled=true;$('statusText').textContent='Обновление…';try{
+  const ids=channels.map(c=>c.id);let fresh=[];
+  for(let i=0;i<ids.length;i+=50){let j=await api('https://www.googleapis.com/youtube/v3/channels?part=snippet,statistics&id='+encodeURIComponent(ids.slice(i,i+50).join(',')));fresh.push(...(j.items||[]).map(normalize))}
+  const now=Date.now();channels=channels.map(old=>{let n=fresh.find(x=>x.id===old.id);if(!n)return old;let delta=(old.count==null||n.count==null)?0:n.count-old.count;return {...old,...n,delta,previousCount:old.count,updatedAt:now}});localStorage.setItem(LAST,String(now));save();$('statusText').textContent='Обновлено';
+ }catch(e){$('statusText').textContent='Ошибка обновления';$('dataNote').textContent=e.message}finally{busy=false;$('refreshBtn').disabled=false}}
+$('showAdd').onclick=()=>{$('addPanel').classList.toggle('hidden');$('channelUrl').focus()};$('addBtn').onclick=addChannel;$('channelUrl').addEventListener('keydown',e=>{if(e.key==='Enter')addChannel()});$('refreshBtn').onclick=refresh;
+$('settingsToggle').onclick=()=>{$('settingsPanel').classList.toggle('hidden');$('apiKey').value=localStorage.getItem(KEY)||''};$('saveKey').onclick=()=>{let v=$('apiKey').value.trim();if(!v){$('statusText').textContent='Вставь API-ключ';return}localStorage.setItem(KEY,v);$('statusText').textContent='Ключ сохранён';if(channels.length)refresh()};$('clearKey').onclick=()=>{localStorage.removeItem(KEY);$('apiKey').value='';$('statusText').textContent='Ключ удалён'};
+render();
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+if(channels.length&&localStorage.getItem(KEY))refresh();
+setInterval(()=>{if(document.visibilityState==='visible')refresh()},300000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&channels.length)refresh()});
+</script>
+</body></html>
